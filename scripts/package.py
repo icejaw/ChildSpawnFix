@@ -22,6 +22,7 @@ def package(name, source, meta):
                                   for p in [project, *source.glob("*.cs"), source / "packages.lock.json"]):
         raise SystemExit("Build a fresh Release DLL first.")
     files = {p: (meta / p).read_bytes() for p in ("icon.png", "manifest.json", "README.md", "CHANGELOG.md")}
+    files["LICENSE"] = (root / "LICENSE").read_bytes()
     if struct.unpack(">II", files["icon.png"][16:24]) != (256, 256):
         raise SystemExit("Expected a 256x256 PNG.")
     files[f"BepInEx/plugins/{name}/{name}.dll"] = binary.read_bytes()
