@@ -1,0 +1,7 @@
+{
+  "name": "ChildSpawnTest",
+  "version_number": "0.1.4",
+  "website_url": "",
+  "description": "Test helper. Suppresses normal enemies and spawns a Child in view on F8. F9 toggles ChildSpawnFix and F10 clears enemies. Solo by default.",
+  "dependencies": ["bbepis-BepInExPack-5.4.2122"]
+}

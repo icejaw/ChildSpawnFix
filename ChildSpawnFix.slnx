@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/ChildSpawnFix/ChildSpawnFix.csproj" />
+  <Project Path="tests/ChildSpawnFix.Tests/ChildSpawnFix.Tests.csproj" />
+  <Project Path="TestOnly/ChildSpawnTest/ChildSpawnTest.csproj" />
+</Solution>

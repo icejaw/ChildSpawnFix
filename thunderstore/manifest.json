@@ -1,0 +1,7 @@
+{
+  "name": "ChildSpawnFix",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/icejaw/ChildSpawnFix",
+  "description": "Fixes the long invisible pause when a Child spawns. The original fade-in begins just after the flash. Client-side only.",
+  "dependencies": ["bbepis-BepInExPack-5.4.2122"]
+}

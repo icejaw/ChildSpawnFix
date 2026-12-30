@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="night"><stop stop-color="#543561"/><stop offset="1" stop-color="#14132c"/></radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#night)"/>
+  <circle cx="128" cy="128" r="92" fill="none" stroke="#a16d99" stroke-width="3"/>
+  <path d="M24 79V24H79M177 24H232V79M232 177V232H177M79 232H24V177" fill="none" stroke="#ffab66" stroke-width="12"/>
+  <path d="M13 128H52M204 128H243" stroke="#fff3b2" stroke-width="7"/>
+  <path d="M128 30Q137 116 202 128Q137 140 128 226Q119 140 54 128Q119 116 128 30" fill="#ff9c54"/>
+  <path d="M128 61Q135 121 178 128Q135 135 128 195Q121 135 78 128Q121 121 128 61" fill="#ffffdc"/>
+</svg>
