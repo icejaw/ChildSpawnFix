@@ -91,7 +91,7 @@ static class Simulation
         model.component = print;
         apply(state);
         check(print.enabled && print.startingPrintHeight == 2.1f && print.maxPrintHeight == -1f && print.printTime == 3f,
-            "Spawn patch tolerates missing controllers and preserves the three-second fade endpoint");
+            "Spawn patch tolerates missing controllers and preserves the three-second controller duration");
         float first = print.startingPrintHeight;
         float Height(float seconds) => first + (print.maxPrintHeight - first) * print.printCurve.Evaluate(seconds / print.printTime);
         float PreviousHeight(float seconds)
@@ -108,19 +108,32 @@ static class Simulation
         check(Visible(Height(.5f), .718f) && !Visible(Height(.5f), 0) &&
               Visible(Height(.75f), .21f) && Visible(Height(.8f), .20f),
             "The reveal stays partial at first and remains visible as the pose moves back");
-        check(Enumerable.Range(48,133).All(i => Math.Abs(Height(i/60f) - PreviousHeight(i/60f)) < 1e-5f),
-            "Slice height matches 0.1.3 from 0.8 seconds through the end");
+        // Reconstruct the 1.0.0 opening from its height and velocity at 0.8 s.
+        float join = .8f / 3f;
+        var opening = new AnimationCurve(new Keyframe(0f, 2.1f, 0f, 0f),
+            new Keyframe(.8f, PreviousHeight(.8f), -2.48f * 2f * join * (1f - join), 0f));
+        check(Enumerable.Range(0, 49).All(i => Math.Abs(Height(i/60f) - opening.Evaluate(i/60f)) < 1e-5f),
+            "The first 0.8 seconds match the released fade");
+        check(Height(1f) > PreviousHeight(.85f) - .005f && Height(1.28f) > PreviousHeight(.90f),
+            "The reveal continues through the arms-out pose");
+        check(Height(1.39f) > PreviousHeight(.95f) && Height(1.42f) < PreviousHeight(.95f) &&
+              Math.Abs(Height(1.50f) - PreviousHeight(1.04f)) < 1e-5f,
+            "The visible finish moves about 0.46 seconds later, just before the arms drop");
+        check(Height(3f) == -1f, "The original final slice is reached at three seconds");
         check(Enumerable.Range(1,180).All(i => Height(i/60f) < Height((i-1)/60f)),
             "The fade advances continuously");
-        float NextStart(float start = 4f)
+        float NextStart(float start = 4f, float duration = 3f)
         {
             var next = new EntityStates.ChildMonster.SpawnState();
-            var controller = new PrintController { startingPrintHeight = start };
+            var controller = new PrintController { startingPrintHeight = start, printTime = duration };
             next.outer.commonComponents.modelLocator.modelTransform.component = controller;
             apply(next);
             return controller.startingPrintHeight;
         }
         check(NextStart(.95f) == .95f, "Earlier reveal from another mod is left intact");
+
+        check(NextStart(duration: 1.5f) == 4f && NextStart(duration: 4f) == 4f,
+            "Nonstandard print durations are left alone");
 
         Time.timeScale = 0;
         Call("Update");

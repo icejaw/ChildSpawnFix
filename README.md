@@ -9,7 +9,7 @@ Two independent Risk of Rain 2 plugins for BepInEx 5. The ZIPs in `dist/` each c
 
 The Child uses a back-to-front material effect. Its PrintController animates the slice height from 4 to −1 over three seconds. The first part of that range hides the entire model. The fix adjusts the starting height and opening curve while keeping the original shader, endpoint and duration. It leaves the FrolicEnter gesture, spawn particles, sound, teleports and AI alone.
 
-Version 1.0.0 uses the fade tested in 0.1.4, giving the spawn flash an extra 0.2 seconds to clear. The initial slice height is 2.10. Sampling the stock FrolicEnter pose and material cutoff offline puts the first visible geometry at about 0.33 seconds. At 0.8 seconds the slice rejoins the 0.1.3 trajectory at the same speed. The exact first visible frame depends on the pose and asset loading.
+Version 1.0.1 preserves the first 0.8 seconds of the 1.0.0 fade. The sweep slows as the Child holds its arms out. It reaches the final visible part of the model about 0.46 seconds later than before, then continues past the model to the original three-second endpoint. The target is to finish the visible fade about 1.4 seconds after the flash, just before the arms drop. The exact frame depends on the pose and asset loading.
 
 ## Build
 
@@ -23,10 +23,10 @@ The script restores locked packages, builds both plugins with warnings treated a
 
 ## Thunderstore release
 
-Only upload `dist/ChildSpawnFix-1.0.0.zip`. The checksum stays alongside the ZIP. Keep ChildSpawnTest in the playtest profile.
+Only upload the versioned `ChildSpawnFix` ZIP from `dist/`. The checksum stays alongside the ZIP. Keep ChildSpawnTest in the playtest profile.
 
 For [Risk of Rain 2](https://thunderstore.io/c/riskofrain2/), select **Mods**, **Client-side**, **Enemies**, **Tweaks**, and **AI Generated**. The community requires the last category for mods made with AI tools.
 
 ## Playtest
 
-Follow the [test helper instructions](TestOnly/ChildSpawnTest/thunderstore/README.md). Press F8, wait for the animation to finish, press F9, then press F8 again. With the fix on, check for a short pause followed by a visible fade-in. With it off, look for the original delay. Verify normal sound, particles, attack timing and teleport behavior. Test repeated keypresses, an obstructed view and a second run. Check that normal enemies return with the helper removed.
+Follow the [test helper instructions](TestOnly/ChildSpawnTest/thunderstore/README.md). Press F8, wait for the animation to finish, press F9, then press F8 again. With the fix on, check for a short pause followed by a visible fade-in. With it off, look for the original delay. Check that the fade continues while the arms are out and finishes just before they lower. Verify normal sound, particles, attack timing and teleport behavior. Test repeated keypresses, an obstructed view and a second run. Check that normal enemies return with the helper removed.

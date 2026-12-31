@@ -13,7 +13,7 @@ namespace ChildSpawnFix;
 public sealed class Plugin : BaseUnityPlugin
 {
     private const string PluginGuid = "com.icejaw.childspawnfix";
-    public const string PluginVersion = "1.0.0";
+    public const string PluginVersion = "1.0.1";
     private Harmony? harmony;
     private static ConfigEntry<bool>? fixEnabled;
 
@@ -31,6 +31,10 @@ public sealed class Plugin : BaseUnityPlugin
     [HarmonyPatch(typeof(SpawnState), nameof(SpawnState.OnEnter))]
     private static class SpawnPatch
     {
+        private const float Duration = 3f;
+        private const float StartHeight = 2.10f;
+        private const float EndHeight = -1f;
+
         [HarmonyPostfix]
         private static void Postfix(SpawnState __instance)
         {
@@ -43,23 +47,32 @@ public sealed class Plugin : BaseUnityPlugin
             var model = locator.modelTransform;
             if (!model || !model.TryGetComponent<PrintController>(out var print)) return;
 
-            // Only retime the stock back-to-front sweep. The pose moves through
-            // the cutoff, so delaying the entire sweep would hide the Child twice.
-            if (print.startingPrintHeight != 4f || print.maxPrintHeight != -1f || print.printTime <= .8f) return;
+            // The timing below is specific to the stock three-second sweep.
+            if (print.startingPrintHeight != 4f || print.maxPrintHeight != EndHeight || print.printTime != Duration) return;
 
-            // The extra 0.62 units move first contact from ~0.13 to ~0.33 s.
-            // At 0.8 s match both the height and speed of the 0.1.3 smoothstep.
-            const float start = 2.10f;
-            const float previousStart = 1.48f;
-            float join = .8f / print.printTime;
-            float scale = (previousStart - print.maxPrintHeight) / (start - print.maxPrintHeight);
-            float value = 1f - scale * (1f - join * join * (3f - 2f * join));
-            float slope = scale * 6f * join * (1f - join);
-            print.startingPrintHeight = start;
+            print.startingPrintHeight = StartHeight;
             print.printCurve = new AnimationCurve(
                 new Keyframe(0f, 0f, 0f, 0f),
-                new Keyframe(join, value, slope, slope),
+                // Keep the opening intact as the Child leans forward and back.
+                RevealKey(.80f, .80f, 1f),
+                // Ease through the arms-out pose, then resume the original
+                // sweep speed about 0.46 s behind the 1.0.0 curve.
+                RevealKey(.85f, .83f, .15f),
+                RevealKey(1.28f, .89f, .15f),
+                RevealKey(1.50f, 1.04f, 1f),
                 new Keyframe(1f, 1f, 0f, 0f));
+        }
+
+        // Sample the 1.0.0 smoothstep at sourceSeconds. Unity expects the
+        // tangent in normalized curve units, scaled by the local playback rate.
+        private static Keyframe RevealKey(float seconds, float sourceSeconds, float rate)
+        {
+            const float smoothstepStart = 1.48f;
+            const float scale = (smoothstepStart - EndHeight) / (StartHeight - EndHeight);
+            float t = sourceSeconds / Duration;
+            float value = 1f - scale * (1f - t * t * (3f - 2f * t));
+            float slope = rate * scale * 6f * t * (1f - t);
+            return new Keyframe(seconds / Duration, value, slope, slope);
         }
     }
 }
