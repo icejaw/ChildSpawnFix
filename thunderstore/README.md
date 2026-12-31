@@ -2,6 +2,8 @@
 
 Ever seen a health bar floating over empty ground after a Child spawns? This mod brings the Child into view just as the spawn flash clears.
 
+![Synchronized Child spawns with vanilla on the left and the earlier fade-in from ChildSpawnFix on the right.](https://raw.githubusercontent.com/icejaw/ChildSpawnFix/main/docs/spawn-comparison.gif)
+
 The Child still fades in over the course of its original animation. The pose, particles, sound, and total spawn time stay the same. The fix leaves teleports, cloaking, and attack timing alone.
 
 ## Multiplayer
